@@ -229,13 +229,14 @@ That odd email is GitHub's **noreply address**. Commits are public in public rep
 ```bash
 git config --global init.defaultBranch main     # new repos start on "main"
 git config --global core.editor "code --wait"   # or "nano", "vim", "zed --wait"
-git config --global pull.rebase true            # "git pull" rebases instead of making merge bubbles (Section 18)
+git config --global pull.rebase merges          # "git pull" rebases without flattening local merges (Section 18)
 git config --global rebase.autoStash true       # stash/unstash dirty files around a rebase automatically
 git config --global fetch.prune true            # forget remote branches that were deleted
 git config --global push.autoSetupRemote true   # first "git push" on a new branch just works
 git config --global merge.conflictStyle zdiff3  # conflict markers also show the original text
-git config --global rerere.enabled true         # remember how you resolved a conflict, and reuse it
 ```
+
+*(Prefer zero surprises on `git pull` while learning? Set `pull.ff only` instead so Git stops and lets you run `git pull --rebase` deliberately whenever branches diverge. Power users who rebase long-lived branches repeatedly can also opt into `rerere.enabled true`—see Section 21.)*
 
 **Why `main`?** Git historically named the first branch `master`. GitHub, GitLab and most projects switched to `main` around 2020, and Git's own planned 3.0 release changes the built-in default to `main` too. Setting it yourself means every new repo matches GitHub from the start.
 
@@ -1004,7 +1005,7 @@ The top part is yours (HEAD), the bottom is theirs, and the middle section is wh
 
 Shortcuts: `git checkout --ours file` or `--theirs file` takes one side wholesale (useful for generated files and lockfiles, which you then regenerate). During a **rebase**, "ours" and "theirs" are swapped from what you'd expect, because you're replaying your commits onto theirs; read the markers, not the labels. And `git merge --abort` / `git rebase --abort` are always there.
 
-With `rerere.enabled` on (Section 5), Git **re**uses **re**corded **re**solutions: resolve a conflict once and it resolves the same one automatically next time, which is a lifesaver when rebasing a long branch repeatedly.
+If you rebase long-lived branches repeatedly, you can turn on `git config --global rerere.enabled true` so Git **re**uses **re**corded **re**solutions and reapplies the same conflict fix automatically next time. (If you ever record a *bad* resolution by mistake, clear it with `git rerere forget <file>`.)
 
 > **Try It Yourself (6 mins):** Make a conflict on purpose: on `main` change line 1 of a file to "red," commit; on a branch from the previous commit change it to "blue," commit; then `git merge` the branch. Resolve it to "purple," `git add`, `git commit`, and look at `git lg`.
 
