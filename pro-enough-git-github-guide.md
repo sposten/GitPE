@@ -283,15 +283,16 @@ git config --global gpg.format ssh
 git config --global user.signingkey ~/.ssh/id_ed25519.pub
 git config --global commit.gpgsign true
 git config --global tag.gpgSign true
+gh auth refresh -s admin:ssh_signing_key     # grant permission to upload signing keys
 gh ssh-key add ~/.ssh/id_ed25519.pub --type signing --title "sam laptop signing"
 ```
 
-Yes, the setting is still called `gpgsign`; history is like that. Note that GitHub tracks **authentication** keys and **signing** keys separately, so you add the same public key twice, once of each type.
+Yes, the setting is still called `gpgsign`; history is like that. Note that GitHub tracks **authentication** keys and **signing** keys separately, so you add the same public key twice, once of each type. Also load your passphrase-protected key into `ssh-agent` (`ssh-add --apple-use-keychain ~/.ssh/id_ed25519` on macOS, or `ssh-add ~/.ssh/id_ed25519` on Linux), because local commit signing invokes `ssh-keygen` directly and doesn't read your `Host github.com` SSH config—without `ssh-agent`, every commit will ask for your passphrase.
 
-To make `git log --show-signature` verify signatures locally, tell Git which keys you trust:
+To make `git log --show-signature` verify signatures locally, tell Git which keys you trust (scoped to `namespaces="git"` so the entry applies only to Git signatures):
 
 ```bash
-echo "12345678+sam-example@users.noreply.github.com $(cat ~/.ssh/id_ed25519.pub)" >> ~/.ssh/allowed_signers
+echo "12345678+sam-example@users.noreply.github.com namespaces=\"git\" $(cat ~/.ssh/id_ed25519.pub)" >> ~/.ssh/allowed_signers
 git config --global gpg.ssh.allowedSignersFile ~/.ssh/allowed_signers
 ```
 
