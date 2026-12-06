@@ -1798,10 +1798,10 @@ git switch main && git pull
 On Alex's machine:
 
 ```bash
+git lfs install                                   # once per machine, BEFORE cloning (or run `git lfs pull` after)
 gh repo clone sam-example/comet-dodge && cd comet-dodge
-git lfs install                                   # so the .ogg files come through LFS
 git switch -c feature/sound-effects
-cp ~/sfx/*.ogg assets/sfx/                         # tracked by LFS via .gitattributes
+mkdir -p assets/sfx && cp ~/sfx/*.ogg assets/sfx/ # tracked by LFS via .gitattributes
 # ...edit src/game.js to play sounds...
 git add assets/sfx src/game.js
 git commit -m "Add explosion and pickup sound effects"
