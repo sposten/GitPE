@@ -730,7 +730,7 @@ A few more tricks:
 - `git reflog show feature/x` shows one branch's history of movements.
 - `git log -g` is the reflog shown as full log entries.
 - `HEAD@{2.hours.ago}` and `main@{yesterday}` work anywhere a commit is accepted: `git diff main@{yesterday} main`.
-- Deleted a branch? `git branch -D` prints the hash it pointed to. Even if you missed it, the reflog of HEAD has it.
+- Deleted a branch? `git branch -D` prints the hash it pointed to (copy it if you might change your mind). If you checked that branch out in this working tree, `HEAD`'s reflog has it too—but if the commits were made in a removed **worktree** (Section 28) or on a branch you never checked out here, `HEAD`'s reflog won't have them (deleting a branch also deletes its own reflog); use `git fsck --lost-found` (Section 40) to find the dangling commit.
 
 #### The Limits
 The reflog is **local** (it isn't pushed or cloned) and it only knows about **commits**. If you never committed a change, the reflog can't help. Once more with feeling: commit early, commit often.
