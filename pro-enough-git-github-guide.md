@@ -546,10 +546,12 @@ Both are fine tools. The honest, practical rules most teams use:
 If you rebase a branch you already pushed (just yours, nobody else on it), you must force-push. Always use the safe version:
 
 ```bash
-git push --force-with-lease
+git push --force-with-lease --force-if-includes
+# Or turn --force-if-includes on globally so --force-with-lease always includes it:
+git config --global push.useForceIfIncludes true
 ```
 
-`--force-with-lease` refuses to overwrite the remote if someone pushed something you haven't seen. Plain `--force` overwrites whatever is there.
+`--force-with-lease` refuses to overwrite the remote if it moved since your last fetch; adding `--force-if-includes` also protects you when an editor like VS Code auto-fetches in the background without you integrating the new commits yet. Plain `--force` overwrites whatever is there.
 
 #### Interactive Rebase: Polish Before You Share
 `git rebase -i` lets you rewrite your recent local commits: reorder, combine, reword or drop them.
