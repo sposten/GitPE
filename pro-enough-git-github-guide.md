@@ -1899,13 +1899,14 @@ b4a5c6d Draw pause overlay with Resume and Quit
 
 The checklist flags `tests/game.test.js`: 12 lines changed. Reading the diff, Sam finds the agent loosened a timing assertion so a test would pass, instead of stopping the game clock during pause. That's exactly the "weakened test" pattern. Sam asks the agent to restore the original assertion and fix the clock properly; the agent adds a fourth commit and the original test passes untouched.
 
-Sam pushes and opens a PR, then asks for a second opinion (Section 29): a review bot on the PR and a fresh session of a different model reading `gh pr diff`. The second reviewer points out that the game doesn't pause when the browser tab loses focus. Good catch; one more small commit adds a `visibilitychange` handler.
+Sam pushes `agent/pause-menu` and opens a PR (either from `../comet-pause`, or from the main folder with `git push -u origin agent/pause-menu && gh pr create --head agent/pause-menu --fill`), then asks for a second opinion (Section 29): a review bot on the PR and a fresh session of a different model reading `gh pr diff agent/pause-menu`. The second reviewer points out that the game doesn't pause when the browser tab loses focus. Good catch; one more small commit adds a `visibilitychange` handler.
 
-Sam plays it, approves, squash-merges with a `Co-authored-by` trailer for the agent (Section 27), and cleans up:
+Sam plays it, gets Alex's approval (GitHub doesn't let you approve your own PR, though as repo owner Sam could also use ruleset bypass), and squash-merges with a `Co-authored-by` trailer for the agent (Section 27):
 
 ```bash
-git worktree remove ../comet-pause     # free the branch first
-gh pr merge --squash --delete-branch   # merges, then deletes the remote and local branch
+git worktree remove ../comet-pause          # free the branch before deleting it
+gh pr merge agent/pause-menu --squash --delete-branch \
+  --body "Co-authored-by: Claude <noreply@anthropic.com>"
 git switch main && git pull
 ```
 
