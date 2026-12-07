@@ -663,7 +663,7 @@ This is the section people bookmark. Find your situation in the table, run the c
 | Undo my last commit, keep its changes staged | `git reset --soft HEAD~1` | No |
 | Undo my last commit, keep changes but unstaged | `git reset HEAD~1` (mixed is the default) | No |
 | Throw away my last commit AND its changes | `git reset --hard HEAD~1` | No |
-| Make my branch exactly match the remote | `git reset --hard origin/main` | n/a (discards local work) |
+| Make my branch exactly match the remote | `git fetch origin && git reset --hard origin/main` | n/a (discards local work) |
 | Undo a commit that's already pushed/shared | `git revert <hash>` | **Yes** |
 | Delete untracked files (build junk) | `git clean -n` (preview), then `git clean -fd` | n/a |
 
@@ -685,6 +685,9 @@ This is the section people bookmark. Find your situation in the table, run the c
 git revert 3f2a9c1                 # opens your editor with "Revert ..." as the message
 git revert -m 1 <merge-hash>       # revert a merge commit, keeping parent 1 (usually main)
 ```
+
+> [!NOTE]
+> **Re-merging after reverting a merge:** `git revert -m 1` undoes the *changes* of a merged branch, but its commits remain in `main`'s history. If you fix the bug on that same branch and merge it again later, Git will silently skip all the earlier commits. To bring the whole feature back, either revert the revert commit first (`git revert <revert-hash>`) or reapply the branch as new commits (e.g., rebase onto `main` with `--no-ff` / cherry-pick onto a fresh branch).
 
 #### What's Actually Dangerous
 Only two things can destroy work Git can't give back: **uncommitted changes** thrown away (`git restore`, `git reset --hard`, `git clean`, `git stash drop`), and work that existed on one machine that died before you pushed. Anything that was ever committed is recoverable for weeks, as the next section shows. **So commit often**, even messily, even on a WIP branch.
