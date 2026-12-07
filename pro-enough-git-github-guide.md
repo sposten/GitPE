@@ -601,7 +601,9 @@ Stashes are easy to forget, they aren't pushed anywhere, and a pile of them name
 
 ```bash
 git switch -c wip/pause-menu
-git commit -am "WIP: pause menu (not working yet)"
+git status                                       # check what's untracked (and make sure no secrets are listed)
+git add -A                                       # stages new files too; "git commit -am" silently skips untracked files
+git commit -m "WIP: pause menu (not working yet)"
 ```
 
 You can squash it away later (Section 11), and you can push it, so it's backed up. And if you need two branches open at once rather than switching back and forth, that's exactly what **worktrees** are for (Section 28).
