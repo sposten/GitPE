@@ -762,6 +762,7 @@ Even better, if you have a script that exits 0 when things work and non-zero whe
 ```bash
 git bisect start HEAD v1.0.0
 git bisect run npm test        # or ./test-collision.sh
+git bisect reset               # leave bisect mode and return to your branch
 ```
 
 This is one more reason for small commits: if the first bad commit is "Add physics engine, levels 2–5, and new UI," bisect has found the haystack, not the needle.
@@ -779,22 +780,23 @@ A **hook** is a script Git runs automatically at certain events. They live in `.
 A minimal `pre-commit` that refuses to commit files bigger than 5 MB:
 
 ```bash
-#!/bin/sh
+#!/usr/bin/env bash
 # .git/hooks/pre-commit  (make it executable: chmod +x .git/hooks/pre-commit)
 limit=$((5 * 1024 * 1024))
-for f in $(git diff --cached --name-only --diff-filter=AM); do
-  if [ -f "$f" ] && [ "$(wc -c < "$f")" -gt "$limit" ]; then
+while IFS= read -r -d '' f; do
+  size=$(git cat-file -s ":$f" 2>/dev/null || echo 0)
+  if [ "$size" -gt "$limit" ]; then
     echo "Refusing to commit $f (over 5 MB). Use Git LFS (Section 31)." >&2
     exit 1
   fi
-done
+done < <(git diff --cached --name-only -z --diff-filter=AM)
 ```
 
-Any non-zero exit aborts the commit. (Filenames with spaces will trip this simple loop; it's a sketch, not production code. *The Pro Enough Guide to Bash Scripting goes deeper.*)
+Any non-zero exit aborts the commit. Notice two subtle details: `git cat-file -s ":$f"` measures the **staged blob** rather than the file on disk (so files tracked by Git LFS—whose staged blob is a tiny pointer—pass as intended, and partially staged files are checked accurately), and `-z` with `read -d ''` safely handles filenames with spaces. *(The Pro Enough Guide to Bash Scripting goes deeper.)*
 
 **Sharing hooks with a team:** because `.git/hooks` isn't committed, teams either commit a `hooks/` folder and run `git config core.hooksPath hooks`, or use a manager such as **pre-commit** (Python-based, language-agnostic), **Husky** or **Lefthook**. Remember that local hooks are a convenience, not a guarantee: anyone can skip them with `--no-verify`. Real enforcement belongs in CI (Section 24).
 
-> **Try It Yourself (8 mins):** Make a sandbox repo with 20 commits where commit 13 introduces the word "BUG" into a file: `for i in $(seq 1 20); do [ $i = 13 ] && echo BUG >> f.txt || echo ok$i >> f.txt; git add f.txt; git commit -qm "c$i"; done`. Then `git bisect start HEAD HEAD~19` and `git bisect run sh -c '! grep -q BUG f.txt'`. Did it find "c13"?
+> **Try It Yourself (8 mins):** Make a sandbox repo with 20 commits where commit 13 introduces the word "BUG" into a file: `for i in $(seq 1 20); do [ $i = 13 ] && echo BUG >> f.txt || echo ok$i >> f.txt; git add f.txt; git commit -qm "c$i"; done`. Then `git bisect start HEAD HEAD~19` and `git bisect run sh -c '! grep -q BUG f.txt'`. Did it find "c13"? Finish with `git bisect reset` to return to `main`.
 
 ---
 
