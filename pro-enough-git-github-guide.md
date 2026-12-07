@@ -1207,7 +1207,7 @@ flowchart TD
 
 **Rotation is step one because history rewriting can't recall copies** that are already in other people's clones, forks, CI logs or a scraper's database. Once the key is dead, the leak is mostly harmless and cleanup is just tidiness.
 
-**Not pushed yet?** `git reset --soft HEAD~1`, remove the secret, recommit. Done.
+**Not pushed yet?** If the secret is only in your *latest* commit, run `git reset HEAD~1` (default `--mixed`, *not* `--soft`, so the secret doesn't stay staged in the index!), remove or ignore the secret, re-stage the clean files, and recommit—then check `git show HEAD` to confirm it's gone. If it was committed several unpushed commits ago, edit or drop it with `git rebase -i` (Section 11) or `git filter-repo` below.
 
 **Pushed?** Rewrite history with **git filter-repo**, the tool the Git project itself recommends over the old `git filter-branch`:
 
